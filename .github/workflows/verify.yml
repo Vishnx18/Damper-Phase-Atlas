@@ -20,6 +20,7 @@ jobs:
       - run: npm test && node src/cli.js > /tmp/study.json && node benchmarks/run.js
       - run: python -m pip install -r tests/requirements.txt playwright==1.62.0
       - run: python tests/reference.py
+      - run: python benchmarks/stability.py
       - run: python -m playwright install --with-deps chromium
       - run: python tests/browser.py
       - uses: actions/upload-artifact@v4

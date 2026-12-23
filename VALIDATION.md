@@ -21,3 +21,5 @@ Displacement errors fall by about 16 on step halving. Increasing Bézier subdivi
 ## Failure and repair
 
 At 101° both a direct threshold event scan and a sampled baseline missed the excursion. At 2 kHz the largest grid value is 2.199835 mm, yet cubic replay crosses at 197.5963 ms. The comparison solver now brackets between extrema and the benchmark uses cubic detection for every directly integrated phase. The regression explicitly requires below-limit samples and a crossing. Twenty Node tests also cover tangency, symmetry, invalid inputs, empty and full sets, CLI, controls and export. A clean rerun matched HTML, CLI and reference data. Common credential formats and workspace paths were scanned. The application has no third-party runtime packages.
+
+[Linear stability check](benchmarks/stability.py) evaluated the RK4 amplification polynomial on all four eigenvalues at 51 support settings and five integration rates. The [maximum at each rate](benchmarks/stability.txt) was below one. This checks homogeneous modal stability for those inputs only.
