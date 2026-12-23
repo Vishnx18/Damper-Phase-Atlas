@@ -1,0 +1,187 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Damper Phase Atlas · Day 006</title><style>*{box-sizing:border-box}body{margin:0;background:#edf2f6;color:#163247;font:15px/1.5 system-ui,sans-serif}header{background:#10293b;color:white;padding:17px 5%;display:flex;align-items:center;gap:18px;flex-wrap:wrap}b{font-size:19px}small{font:600 12px monospace;letter-spacing:1.4px;color:#00756c}header small,.scene small{color:#77ddce}button,select{border:1px solid #bacad3;border-radius:7px;background:white;color:inherit;padding:10px;font:inherit}button{margin-left:auto;background:#8ce8da;color:#10293b;border:none;font-weight:650;cursor:pointer}
+main{width:min(1120px,93%);margin:30px auto}h1,h2{letter-spacing:-.04em;margin:7px 0;line-height:1.18}h1{font-size:clamp(28px,4vw,43px)}h2{font-size:21px}p,footer{color:#496273;margin:10px 0 18px}section,.grid{display:grid;gap:16px}section,article{background:white;border-radius:14px;padding:22px;border:1px solid #dbe3e9}section{grid-template-columns:repeat(4,1fr)}label{font-weight:600}input,select{width:100%;display:block;margin-top:8px}input{height:30px;accent-color:#00756c}output{float:right;color:#00756c;font-variant-numeric:tabular-nums}
+#message{margin:15px 0;padding:13px 18px;font-weight:600;border-radius:8px;background:#d1eee7;color:#06554f}#message.warn{color:#843807;background:#ffe8cb}.grid{grid-template-columns:1.65fr 1fr;margin-bottom:16px}.scene{background:#10293b;color:#fff}.legend{color:#62efcc;display:flex;gap:16px;flex-wrap:wrap}.legend span:nth-child(2){color:#ffab68}.legend span:last-child{color:#bbccda}svg{width:100%}#chart{margin:26px 0}#chart strong{float:right}i{display:block;background:#e6eef3;margin:7px 0 16px;border-radius:5px}i div{height:11px;background:#008775;border-radius:5px}i:last-child div{background:#5376a5}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{padding:8px;text-align:right;border-bottom:1px solid #deeaee}th{background:#eef4f7}td:first-child,th:first-child{text-align:left}.scroll{overflow:auto}article,label{min-width:0}footer{font-size:13px;margin:20px 0}
+@media(max-width:850px){section{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}header small{display:none}}@media(max-width:540px){section{grid-template-columns:1fr}header{gap:5px;padding:12px 3%}b{font-size:16px}button{font-size:12px}article{padding:14px}td,th{padding:5px;font-size:12px}.legend{font-size:12px;gap:10px}main{margin-top:16px}}
+#compare{margin-top:12px;font-variant-numeric:tabular-nums}#compare div{display:flex;justify-content:space-between;padding:3px 0;border-top:1px solid #e0e9eb}
+.key{color:#007469;font-size:13px}.key span{color:#855643}.scene svg{margin:18px 0}.scene h2{font-variant-numeric:tabular-nums}#plot{max-height:230px}
+#strip{position:relative;height:18px;background:#e0eaf1;border-radius:5px}#strip span{position:absolute;height:100%;background:#c56526}#strip b{position:absolute;top:-4px;bottom:-4px;width:3px;background:#10293b}.ticks{display:flex;justify-content:space-between;font:13px monospace;margin-top:6px}#replay{margin-top:18px}#intervals{margin-top:10px;line-height:1.9;font-variant-numeric:tabular-nums}#intervals strong{display:inline-block;min-width:70px}#plot{max-height:none}
+</style>
+<header><b>∿ &nbsp; Damper Phase Atlas</b><small>ENGINEERING 365 &nbsp; / &nbsp; 006</small><button id="save">Export JSON ↓</button></header>
+<main><small>TRANSIENT DYNAMICS &nbsp; / &nbsp; 360 → 840 RPM</small>
+<h1>Will the absorber touch a stop?</h1>
+<p>Run the same acceleration ramp at different starting phases. The shaded band covers every phase of a 100 N swept sine.</p>
+<section>
+<label>Ramp <output id="duration"></output><input id="ms" type="range" min="100" max="800" step="10" value="200"></label>
+<label>Stiffness <output id="stiff"></output><input id="support" type="range" min="75" max="125" value="100"></label>
+<label>Clearance <output id="limit"></output><input id="gap" type="range" min="1" max="6" step=".05" value="2.2"></label>
+<label>Start phase <output id="deg"></output><input id="phase" type="range" min="0" max="180" step=".1" value="0"></label>
+</section>
+<div id="message" role="status">Integrating…</div>
+<div class="grid"><article class="scene"><small>01 &nbsp; / &nbsp; FREE RELATIVE STROKE · MM</small><h2 id="title"></h2>
+<svg viewBox="0 0 600 266" id="plot" role="img" aria-label="Stroke against time in milliseconds with clearance lines"></svg>
+<div class="legend"><span>━ Selected phase</span><span>┄ Stops</span><span>Time in ms</span></div>
+</article><article><small>02 &nbsp; / &nbsp; PHASES REACHING A STOP</small><h2 id="fraction"></h2>
+<p>Fraction of a half-turn by ramp end</p><div id="strip"></div><div class="ticks"><span>0°</span><span>90°</span><span>180°</span></div>
+<div id="compare"></div><button id="replay">Replay peak phase</button></article></div>
+<article><small>03 &nbsp; / &nbsp; CONTACT INTERVALS IN DEGREES</small><div id="intervals"></div>
+<p>Inner intervals confirm contact on the interpolated response. Outer intervals include unresolved edges. Absolute travel repeats after 180°.</p></article>
+<footer>Simulated · 100 kg mode + 5 kg absorber · 9.4 Hz tuning · 14% damping · zero initial motion. Motion beyond first contact is the unconstrained continuation. No impacts or post-ramp behavior modeled. AI-assisted.</footer></main>
+<script type="module">const defaults={"seconds":0.2,"support":1,"gap":2.2,"phase":0,"rate":2000};
+/** Day 005 cartridge 14, SI units internally. Angle convention cos(theta - phase). */
+const {PI,cos,sin,hypot,acos,atan2}=Math;
+const w=20*PI, K=100*w*w, C=3*w, k=5*(.94*w)**2, d=10*.14*.94*w;
+const valid=(x,a,b)=>Number.isFinite(x)&&x>=a&&x<=b;
+function validate(s){
+  if(!s||!valid(s.seconds,.1,3)||!valid(s.support,.75,1.25)||!valid(s.gap,.01,20)
+    ||!valid(s.phase,0,360)||!Number.isInteger(s.rate)||!valid(s.rate,250,8000))
+    throw new RangeError('Check ramp duration, support, clearance, phase and sample rate');
+}
+/** First-order state [x, y, vx, vy] for one unit quadrature of the 100 N load. */
+function integrate(s,phase=0){
+  validate(s);
+  if(!Number.isFinite(phase))throw new RangeError('Invalid phase');
+  const n=Math.ceil(s.rate*s.seconds),h=s.seconds/n;
+  const f=(t,[x,y,v,q])=>{
+    const force=100*cos(2*PI*(6*t+4*t*t/s.seconds)-phase);
+    const coupling=k*(y-x)+d*(q-v);
+    return [v,q,(force-K*s.support*x-C*v+coupling)/100,-coupling/5];
+  };
+  const out=[];
+  let state=[0,0,0,0];
+  for(let i=0;i<=n;i++){
+    const t=i*h;
+    out.push([1000*(state[1]-state[0]),1000*(state[3]-state[2])]);
+    if(i===n)break;
+    const add=(a,m)=>state.map((v,j)=>v+m*a[j]);
+    const a=f(t,state),b=f(t+h/2,add(a,h/2)),c=f(t+h/2,add(b,h/2)),e=f(t+h,add(c,h));
+    state=state.map((x,j)=>x+h*(a[j]+2*b[j]+2*c[j]+e[j])/6);
+  }
+  return out;
+}
+const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+function halves([a,b,c,d]){
+  const p=mid(a,b),q=mid(b,c),r=mid(c,d),u=mid(p,q),v=mid(q,r),z=mid(u,v);
+  return [[a,p,u,z],[z,v,r,d]];
+}
+const angle=([a,b])=>((atan2(b,a)*180/PI)%180+180)%180;
+function arcs(v,gap,into){
+  const m=hypot(...v);
+  if(m<gap)return;
+  const c=angle(v),h=acos(gap/m)*180/PI;
+  if(c<h)into.push([0,c+h],[180+c-h,180]);
+  else if(c+h>180)into.push([c-h,180],[0,c+h-180]);
+  else into.push([c-h,c+h]);
+}
+function union(arcs){
+  const out=[];
+  for(const [a,b] of arcs.sort((p,q)=>p[0]-q[0])){
+    const last=out.at(-1);
+    if(!last||a>last[1])out.push([a,b]);
+    else last[1]=Math.max(last[1],b);
+  }
+  return out;
+}
+const width=a=>a.reduce((w,[l,r])=>w+r-l,0);
+const dot=([a,b],p)=>a*cos(p)+b*sin(p);
+/** Earliest absolute clearance crossing of a scalar cubic, split at extrema. */
+function contact(ctrl,gap){
+  const [a,b,c,d]=ctrl;
+  if(Math.abs(a)>=gap)return 0;
+  if(ctrl.every(x=>Math.abs(x)<gap))return null;
+  const A=d-3*c+3*b-a,B=3*(c-2*b+a),C=3*(b-a);
+  const val=t=>((A*t+B)*t+C)*t+a;
+  const delta=B*B-3*A*C;
+  const q=-B-(B<0?-1:1)*Math.sqrt(Math.max(0,delta));
+  const cuts=(delta<0?[]:A===0?[-C/(2*B)]:[q/(3*A),C/q]).filter(x=>x>0&&x<1).sort((a,b)=>a-b);
+  let l=0;
+  for(let r of [...cuts,1]){
+    if(Math.abs(r===1?d:val(r))>=gap){
+      for(let i=0;i<44;i++){
+        const m=(l+r)/2;
+        if(Math.abs(val(m))>=gap)r=m;else l=m;
+      }
+      return r;
+    }
+    l=r;
+  }
+  return null;
+}
+function study(s,depth=4){
+  validate(s);
+  if(!Number.isInteger(depth)||depth<0||depth>6)throw new RangeError('Invalid subdivision depth');
+  const A=integrate(s),B=integrate(s,PI/2),n=A.length-1,h=s.seconds/n;
+  const phi=s.phase*PI/180,inner=[],outer=[],trace=[];
+  let first=null,peak=0,upper=0,witness=0,when=0;
+  const pos=i=>[A[i][0],B[i][0]];
+  const handle=(i,r)=>[A[i][0]+r*h*A[i][1]/3,B[i][0]+r*h*B[i][1]/3];
+  function visit(ctrl,t,dt,left){
+    const bound=Math.max(...ctrl.map(v=>hypot(...v)));
+    if(left&&(bound>=s.gap||bound>peak)){
+      const [p,q]=halves(ctrl);
+      visit(p,t,dt/2,left-1);visit(q,t+dt/2,dt/2,left-1);return;
+    }
+    upper=Math.max(upper,bound);
+    for(const i of [0,3]){
+      const v=ctrl[i],m=hypot(...v);
+      if(m>peak){peak=m;witness=angle(v);when=i?t+dt:t;}
+      arcs(v,s.gap,inner);
+    }
+    if(bound>=s.gap)for(const v of ctrl)arcs(v,s.gap,outer);
+  }
+  for(let i=0;i<=n;i++){
+    const v=pos(i);
+    trace.push([i*h,dot(v,phi),hypot(...v)]);
+    if(i===n)break;
+    const ctrl=[v,handle(i,1),handle(i+1,-1),pos(i+1)];
+    if(first===null){
+      const tau=contact(ctrl.map(x=>dot(x,phi)),s.gap);
+      if(tau!==null)first=(i+tau)*h;
+    }
+    visit(ctrl,i*h,h,depth);
+  }
+  const lo=union(inner),hi=union(outer);
+  return {inputs:s,depth,peak,upper,witness,when,first,lo,hi,percent:[width(lo)/1.8,width(hi)/1.8],trace};
+}
+
+
+const el=id=>document.getElementById(id);
+const num=id=>Number(el(id).value);
+const label=(id,t)=>el(id).textContent=t;
+let data;
+function render(){
+ try{
+  const s={...defaults,phase:num('phase'),gap:num('gap'),seconds:num('ms')/1000,support:num('support')/100};
+  data=study(s);
+  const {trace,percent,first,witness,when,peak,upper,lo,hi}=data;
+  label('duration',num('ms')+' ms');label('stiff',num('support')+'%');
+  label('deg',s.phase.toFixed(1)+'°');label('limit',s.gap.toFixed(2)+' mm');
+  label('message',(first===null?'No contact during ramp':'First contact at '+(first*1000).toFixed(3)+' ms')+' · '+s.phase.toFixed(1)+'° start · '+s.gap.toFixed(2)+' mm clearance');
+  el('message').className=first===null?'':'warn';
+  label('title','Peak across phases · '+peak.toFixed(3)+' mm');
+  label('fraction',percent.map(v=>v.toFixed(5)).join(' – ')+'%');
+  el('strip').innerHTML=lo.map(([a,b])=>'<span style="left:'+a/1.8+'%;width:'+(b-a)/1.8+'%"></span>').join('')+'<b style="left:'+s.phase/1.8+'%"></b>';
+  el('compare').innerHTML=[['Peak phase',witness.toFixed(3)+'°'],['Time of witness',(when*1000).toFixed(3)+' ms'],['Cubic upper bound',upper.toFixed(5)+' mm']].map(([a,b])=>'<div>'+a+'<strong>'+b+'</strong></div>').join('');
+  el('intervals').innerHTML=[['Inner',lo],['Outer',hi]].map(([a,b])=>'<div><strong>'+a+'</strong>'+(b.map(pair=>pair.map(x=>x.toFixed(5)).join(' – ')).join(' &nbsp; / &nbsp; ')||'None')+'</div>').join('');
+  const Y=v=>128-v*105/Math.max(s.gap,upper),X=t=>52+524*t/s.seconds;
+  const points=(rows,k,m)=>rows.map(r=>X(r[0]).toFixed(2)+','+Y(m*r[k]).toFixed(2)).join(' ');
+  let svg='<polygon fill="#27536a" points="'+points(trace,2,1)+' '+points([...trace].reverse(),2,-1)+'"/>';
+  for(let j=0;j<=4;j++){
+    const x=X(s.seconds*j/4);
+    svg+='<path stroke="#456479" d="M'+x+' 12V244"/><text text-anchor="middle" x="'+x+'" y="262">'+(s.seconds*250*j).toFixed(1)+'</text>';
+  }
+  for(const v of [-s.gap,0,s.gap])svg+='<path stroke="'+(v?'#ffab68':'#6f8da0')+'" stroke-dasharray="5 4" d="M52 '+Y(v)+'H576"/><text x="46" text-anchor="end" y="'+(Y(v)+5)+'">'+v.toFixed(2)+'</text>';
+  if(first!==null)svg+='<path stroke="#fff" d="M'+X(first)+' 10V244"/>';
+  el('plot').innerHTML='<g fill="#cadce7" font-size="14">'+svg+'<polyline fill="none" stroke-width="3" stroke="#62efcc" points="'+points(trace,1,1)+'"/></g>';
+  el('save').disabled=false;
+ }catch(e){label('message',e.message);el('save').disabled=true;}
+}
+for(const id of ['phase','support','ms','gap'])el(id).oninput=render;
+el('replay').onclick=()=>{el('phase').value=data.witness.toFixed(1);render();};
+el('save').onclick=()=>{
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+ link.download='phase-atlas.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+render();
+</script></html>

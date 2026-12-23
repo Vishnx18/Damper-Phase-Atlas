@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Damper Phase Atlas · Day 006</title><style>/*style*/</style>
+<header><b>∿ &nbsp; Damper Phase Atlas</b><small>ENGINEERING 365 &nbsp; / &nbsp; 006</small><button id="save">Export JSON ↓</button></header>
+<main><small>TRANSIENT DYNAMICS &nbsp; / &nbsp; 360 → 840 RPM</small>
+<h1>Will the absorber touch a stop?</h1>
+<p>Run the same acceleration ramp at different starting phases. The shaded band covers every phase of a 100 N swept sine.</p>
+<section>
+<label>Ramp <output id="duration"></output><input id="ms" type="range" min="100" max="800" step="10" value="200"></label>
+<label>Stiffness <output id="stiff"></output><input id="support" type="range" min="75" max="125" value="100"></label>
+<label>Clearance <output id="limit"></output><input id="gap" type="range" min="1" max="6" step=".05" value="2.2"></label>
+<label>Start phase <output id="deg"></output><input id="phase" type="range" min="0" max="180" step=".1" value="0"></label>
+</section>
+<div id="message" role="status">Integrating…</div>
+<div class="grid"><article class="scene"><small>01 &nbsp; / &nbsp; FREE RELATIVE STROKE · MM</small><h2 id="title"></h2>
+<svg viewBox="0 0 600 266" id="plot" role="img" aria-label="Stroke against time in milliseconds with clearance lines"></svg>
+<div class="legend"><span>━ Selected phase</span><span>┄ Stops</span><span>Time in ms</span></div>
+</article><article><small>02 &nbsp; / &nbsp; PHASES REACHING A STOP</small><h2 id="fraction"></h2>
+<p>Fraction of a half-turn by ramp end</p><div id="strip"></div><div class="ticks"><span>0°</span><span>90°</span><span>180°</span></div>
+<div id="compare"></div><button id="replay">Replay peak phase</button></article></div>
+<article><small>03 &nbsp; / &nbsp; CONTACT INTERVALS IN DEGREES</small><div id="intervals"></div>
+<p>Inner intervals confirm contact on the interpolated response. Outer intervals include unresolved edges. Absolute travel repeats after 180°.</p></article>
+<footer>Simulated · 100 kg mode + 5 kg absorber · 9.4 Hz tuning · 14% damping · zero initial motion. Motion beyond first contact is the unconstrained continuation. No impacts or post-ramp behavior modeled. AI-assisted.</footer></main>
+<script type="module">/*script*/</script></html>
